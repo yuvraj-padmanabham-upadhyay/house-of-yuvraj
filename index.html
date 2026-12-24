@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>The House of Yuvraj</title>
+<meta name="butler-api" content="https://house-of-yuvraj-butler.he--ouse-of--uvraj.workers.dev">
 <meta name="claude:search" content="A playable quest tracker drawn as an old family estate. Five daily quests cover a dawn run, study, teaching, the gym and sleep, with animated scenes, a student report card, ranks and streaks.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:opsz,wght@6..96,500;6..96,700&family=EB+Garamond:wght@400;600&display=swap">
 <style>
@@ -47,6 +48,7 @@ nav a{flex:1;max-width:150px;text-align:center;text-decoration:none;color:var(--
 #arrival.done{opacity:0;visibility:hidden}.arrival-inner{display:flex;flex-direction:column;align-items:center;gap:12px}.arrival-mark{width:112px;height:112px;display:grid;place-items:center;border:1px solid var(--br);border-radius:50%;font:700 54px/1 'Bodoni Moda',serif;color:var(--gl);box-shadow:0 0 0 8px #c5a86212,0 20px 60px #0008;animation:arrivalMark 1.8s cubic-bezier(.2,.8,.2,1) both}
 .arrival-inner h1{font-size:clamp(30px,9vw,52px);animation:arrivalText .8s .35s both}.arrival-inner p{margin:0;color:var(--mu);animation:arrivalText .8s .65s both}@keyframes arrivalMark{from{opacity:0;transform:scale(.55) rotate(-12deg)}70%{transform:scale(1.04) rotate(2deg)}}@keyframes arrivalText{from{opacity:0;transform:translateY(18px)}}
 .chat-box{width:min(100%,390px);border:1px solid #c5a86288;border-radius:8px;background:#07151266;padding:12px;text-align:left}.chat-log{height:120px;overflow-y:auto;display:flex;flex-direction:column;gap:8px;padding:2px 2px 10px}.chat-message{max-width:86%;padding:8px 10px;border-radius:7px;font-size:15px;line-height:1.35}.chat-message.butler{align-self:flex-start;background:#edf0df;color:#1c241f}.chat-message.user{align-self:flex-end;background:#c5a862;color:#1c241f}.chat-form{display:flex;gap:8px}.chat-form input{min-width:0}.chat-form button{flex:none;padding-inline:14px}
+#butler{position:fixed;right:18px;bottom:72px;z-index:19;width:min(360px,calc(100vw - 24px));display:flex;flex-direction:column;gap:8px;pointer-events:none}#butler.open{pointer-events:auto}.butler-panel{display:none;border:1px solid var(--br);border-radius:8px;background:#102a23f2;box-shadow:0 16px 50px #0009;padding:12px;transform-origin:bottom right}#butler.open .butler-panel{display:block;animation:butlerOpen .25s cubic-bezier(.2,.8,.2,1)}@keyframes butlerOpen{from{opacity:0;transform:translateY(12px) scale(.96)}}.butler-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}.butler-head strong{color:var(--gl);font-family:'Bodoni Moda',serif}.butler-head button{min-height:34px;padding:4px 10px}#butler-toggle{align-self:flex-end;width:54px;height:54px;border-radius:50%;border:2px solid var(--gl);background:var(--cl);color:var(--gl);font:700 24px 'Bodoni Moda',serif;box-shadow:0 8px 24px #0008;pointer-events:auto}#butler-log{height:180px}.butler-panel .chat-form{margin-top:8px}
 .up{animation:up 1.6s cubic-bezier(.2,.8,.2,1) both}.u2{animation-delay:1s}.u3{animation-delay:2s}.u4{animation-delay:2.8s}@keyframes up{from{opacity:0;transform:translateY(70px)}}
 .moods{display:grid;grid-template-columns:1fr 1fr;gap:12px;width:100%;max-width:340px}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
@@ -212,5 +214,6 @@ main{padding:16px 12px 92px}
 <section class="card"><h3>Daily order</h3><table id="table"></table></section>
 </div>
 </main>
+<div id="butler" aria-label="Butler chat"><div class="butler-panel"><div class="butler-head"><strong>Arjun, your butler</strong><button id="butler-close" type="button" aria-label="Close chat">×</button></div><div id="butler-log" class="chat-log" aria-live="polite"><div class="chat-message butler">How may I serve you, Master Yuvraj?</div></div><form id="butler-form" class="chat-form"><input id="butler-input" maxlength="500" autocomplete="off" placeholder="Speak with Arjun…" aria-label="Message Arjun"><button class="gold" type="submit">Send</button></form></div><button id="butler-toggle" type="button" aria-label="Open butler chat">Y</button></div>
 <nav aria-label="Sections"><a href="#hall">Estate</a><a href="#study">Study</a><a href="#gym">Gym</a><a href="#teach">Teach</a><a href="#ledger">Ledger</a></nav>
 <script src="app.js"></script></body></html>

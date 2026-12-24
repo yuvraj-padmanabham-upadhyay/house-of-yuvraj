@@ -734,6 +734,23 @@ function butlerReply(text) {
   return "A sensible next step is to choose one quest, complete the smallest clear action, and record it before moving on.";
 }
 
+async function askButler(text, history) {
+  const endpoint = document.querySelector('meta[name="butler-api"]')?.content?.trim();
+  if (!endpoint) return butlerReply(text);
+  try {
+    const response = await fetch(endpoint, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ message: text, history: history || [] }),
+    });
+    const data = await response.json();
+    if (!response.ok) throw new Error(data.error || "Butler unavailable");
+    return data.reply;
+  } catch (error) {
+    return butlerReply(text);
+  }
+}
+
 $("chat-form").onsubmit = (event) => {
   event.preventDefault();
   const input = $("chat-input"),
@@ -749,10 +766,39 @@ $("chat-form").onsubmit = (event) => {
   log.append(user, reply);
   input.value = "";
   log.scrollTop = log.scrollHeight;
-  setTimeout(() => {
-    reply.textContent = butlerReply(text);
+  setTimeout(async () => {
+    reply.textContent = await askButler(text);
     log.scrollTop = log.scrollHeight;
   }, 480);
+};
+
+const butler = $("butler");
+$("butler-toggle").onclick = () => {
+  butler.classList.toggle("open");
+  if (butler.classList.contains("open")) $("butler-input").focus();
+};
+$("butler-close").onclick = () => butler.classList.remove("open");
+let butlerHistory = [];
+$("butler-form").onsubmit = async (event) => {
+  event.preventDefault();
+  const input = $("butler-input"),
+    text = input.value.trim();
+  if (!text) return;
+  const log = $("butler-log"),
+    user = document.createElement("div"),
+    reply = document.createElement("div");
+  user.className = "chat-message user";
+  user.textContent = text;
+  reply.className = "chat-message butler";
+  reply.textContent = "…";
+  log.append(user, reply);
+  input.value = "";
+  log.scrollTop = log.scrollHeight;
+  butlerHistory.push({ role: "user", text });
+  reply.textContent = await askButler(text, butlerHistory);
+  butlerHistory.push({ role: "assistant", text: reply.textContent });
+  butlerHistory = butlerHistory.slice(-20);
+  log.scrollTop = log.scrollHeight;
 };
 
 if (!calm && window.IntersectionObserver) {

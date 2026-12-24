@@ -7,7 +7,6 @@ Thumbs.db
 .env
 .env.*
 .wrangler/
-wrangler.toml
 
 # Editor and preview artifacts
 .vscode/
