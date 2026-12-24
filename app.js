@@ -206,10 +206,7 @@ const HOUSE_MUSIC = {
 };
 
 function playHouseTheme(theme) {
-  if (audioMuted) {
-    activeTheme = theme;
-    return;
-  }
+  audioMuted = false;
   ensureHouseAudio();
   activeTheme = theme;
 
@@ -231,7 +228,7 @@ function playHouseTheme(theme) {
 }
 
 function playActiveTrack() {
-  if (!activePlaylist.length || audioMuted) return;
+  if (!activePlaylist.length) return;
   if (soundtrack) {
     soundtrack.pause();
     soundtrack.currentTime = 0;
@@ -279,7 +276,7 @@ function ensureHouseAudio() {
 
 function tone(frequency, duration, type = "sine", volume = 0.08, delay = 0) {
   const ctx = ensureHouseAudio();
-  if (!ctx || audioMuted) return;
+  if (!ctx) return;
   const oscillator = ctx.createOscillator(),
     gain = ctx.createGain(),
     at = ctx.currentTime + delay;
@@ -308,7 +305,7 @@ function effect(kind = "chime") {
 
 function startJazz() {
   const ctx = ensureHouseAudio();
-  if (!ctx || jazzTimer || audioMuted) return;
+  if (!ctx || jazzTimer) return;
   const chords = [
     [261.63, 329.63, 392, 493.88],
     [293.66, 369.99, 440, 493.88],
@@ -317,7 +314,7 @@ function startJazz() {
   ];
   let step = 0;
   jazzTimer = setInterval(() => {
-    if (audioMuted) return;
+    if (!jazzTimer) return;
     const chord = chords[step++ % chords.length];
     chord.forEach((frequency, index) => tone(frequency / 2, 2.4, "triangle", 0.045, index * 0.04));
   }, 1800);
@@ -877,7 +874,7 @@ document.querySelectorAll("[data-mood]").forEach(
   (b) =>
     (b.onclick = () => {
       ensureHouseAudio();
-      setMuted(false);
+      audioMuted = false;
       playHouseTheme(location.hash.slice(1) || "hall");
       effect("open");
       set({ mood: b.dataset.mood });
@@ -889,7 +886,7 @@ document.querySelectorAll("[data-mood]").forEach(
 );
 $("down").onclick = () => {
   ensureHouseAudio();
-  setMuted(false);
+  audioMuted = false;
   playHouseTheme(location.hash.slice(1) || "hall");
   effect("open");
   $("moodp").scrollIntoView({ behavior: "smooth" });
