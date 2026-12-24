@@ -186,6 +186,80 @@ function stats() {
 }
 
 let houseAudio, masterGain, jazzTimer, audioMuted = true;
+let soundtrack = null,
+  activeTheme = "",
+  activePlaylist = [],
+  activeTrack = 0;
+
+const HOUSE_MUSIC = {
+  jazz: ["audio/jazz.mp3"],
+  dawn: ["audio/loser.mp3"],
+  gym: [
+    "audio/back-in-black.mp3",
+    "audio/hells-bells.mp3",
+    "audio/highway-to-hell.mp3",
+    "audio/tnt.mp3",
+    "audio/thunderstruck.mp3",
+  ],
+  sleep: ["audio/vivaldi-presto.mp3"],
+  base: ["audio/base.mp3"],
+};
+
+function playHouseTheme(theme) {
+  if (audioMuted) {
+    activeTheme = theme;
+    return;
+  }
+  ensureHouseAudio();
+  activeTheme = theme;
+
+  let names;
+  if (theme === "hall") names = HOUSE_MUSIC.jazz;
+  else if (theme === "dawn") names = HOUSE_MUSIC.dawn;
+  else if (theme === "gym") names = HOUSE_MUSIC.gym;
+  else if (theme === "sleep") names = HOUSE_MUSIC.sleep;
+  else names = HOUSE_MUSIC.base;
+
+  if (activePlaylist.join("|") === names.join("|")) {
+    if (soundtrack && soundtrack.paused) soundtrack.play().catch(() => {});
+    return;
+  }
+
+  activePlaylist = names;
+  activeTrack = 0;
+  playActiveTrack();
+}
+
+function playActiveTrack() {
+  if (!activePlaylist.length || audioMuted) return;
+  if (soundtrack) soundtrack.pause();
+
+  soundtrack = new Audio(activePlaylist[activeTrack]);
+  soundtrack.loop = activePlaylist.length === 1;
+  soundtrack.volume = 0;
+  soundtrack.play().then(() => {
+    const fade = setInterval(() => {
+      if (soundtrack.volume >= 0.42) {
+        clearInterval(fade);
+      } else {
+        soundtrack.volume = Math.min(0.42, soundtrack.volume + 0.035);
+      }
+    }, 90);
+  }).catch(() => {
+    if (activeTheme === "hall") startJazz();
+  });
+
+  soundtrack.onended = () => {
+    if (activePlaylist.length > 1) {
+      activeTrack = (activeTrack + 1) % activePlaylist.length;
+      playActiveTrack();
+    }
+  };
+}
+
+function setTrackMuted(muted) {
+  if (soundtrack) soundtrack.volume = muted ? 0 : 0.42;
+}
 
 function ensureHouseAudio() {
   if (calm) return null;
@@ -247,6 +321,7 @@ function startJazz() {
 
 function setMuted(muted) {
   audioMuted = muted;
+  setTrackMuted(muted);
   if (masterGain) masterGain.gain.setTargetAtTime(muted ? 0 : 0.06, houseAudio.currentTime, 0.04);
   const button = $("sound-toggle");
   if (button) {
@@ -740,6 +815,7 @@ function route() {
           : "false",
       ),
     );
+  playHouseTheme(p);
   scrollTo(0, 0);
 }
 addEventListener("hashchange", route);
@@ -797,7 +873,7 @@ document.querySelectorAll("[data-mood]").forEach(
   (b) =>
     (b.onclick = () => {
       ensureHouseAudio();
-      startJazz();
+      playHouseTheme(location.hash.slice(1) || "hall");
       effect("open");
       set({ mood: b.dataset.mood });
       $("reply").textContent = R[b.dataset.mood];
@@ -808,7 +884,7 @@ document.querySelectorAll("[data-mood]").forEach(
 );
 $("down").onclick = () => {
   ensureHouseAudio();
-  startJazz();
+  playHouseTheme(location.hash.slice(1) || "hall");
   effect("open");
   $("moodp").scrollIntoView({ behavior: "smooth" });
 };
@@ -817,7 +893,7 @@ $("sound-toggle").onclick = () => {
   if (audioMuted) {
     setMuted(false);
     effect("open");
-    startJazz();
+    playHouseTheme(location.hash.slice(1) || activeTheme || "hall");
   } else {
     setMuted(true);
   }
@@ -844,9 +920,9 @@ function butlerReply(text) {
 
 async function askButler(text, history) {
   const recent = (history || []).slice(-6).map((item) =>
-    `${item.role === "assistant" ? "Arjun" : "Yuvraj"}: ${item.text}`,
+    `${item.role === "assistant" ? "Alfred" : "Yuvraj"}: ${item.text}`,
   ).join("\n");
-  const prompt = `You are Arjun, a warm, concise British household butler serving Master Yuvraj. Reply in under 90 words. Help practically with study, fitness, teaching, sleep, planning, and reflection. Never shame him.\n${recent ? `Recent conversation:\n${recent}\n` : ""}Yuvraj: ${text}`;
+  const prompt = `You are Alfred, a warm, concise British household butler serving Master Yuvraj. Reply in under 90 words. Help practically with study, fitness, teaching, sleep, planning, and reflection. Never shame him.\n${recent ? `Recent conversation:\n${recent}\n` : ""}Yuvraj: ${text}`;
 
   try {
     const response = await fetch(`https://text.pollinations.ai/${encodeURIComponent(prompt)}`);
