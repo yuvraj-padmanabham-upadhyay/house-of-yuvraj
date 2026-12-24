@@ -773,11 +773,11 @@ $("chat-form").onsubmit = (event) => {
 };
 
 const butler = $("butler");
-$("butler-toggle").onclick = () => {
+$("butler-toggle").addEventListener("click", () => {
   butler.classList.toggle("open");
   if (butler.classList.contains("open")) $("butler-input").focus();
-};
-$("butler-close").onclick = () => butler.classList.remove("open");
+});
+$("butler-close").addEventListener("click", () => butler.classList.remove("open"));
 let butlerHistory = [];
 $("butler-form").onsubmit = async (event) => {
   event.preventDefault();
