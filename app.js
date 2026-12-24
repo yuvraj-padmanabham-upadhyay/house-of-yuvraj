@@ -185,6 +185,77 @@ function stats() {
   return s;
 }
 
+let houseAudio, masterGain, jazzTimer, audioMuted = false;
+
+function ensureHouseAudio() {
+  if (calm) return null;
+  if (!houseAudio) {
+    houseAudio = new (window.AudioContext || window.webkitAudioContext)();
+    masterGain = houseAudio.createGain();
+    masterGain.gain.value = 0.16;
+    masterGain.connect(houseAudio.destination);
+  }
+  if (houseAudio.state === "suspended") houseAudio.resume();
+  return houseAudio;
+}
+
+function tone(frequency, duration, type = "sine", volume = 0.08, delay = 0) {
+  const ctx = ensureHouseAudio();
+  if (!ctx || audioMuted) return;
+  const oscillator = ctx.createOscillator(),
+    gain = ctx.createGain(),
+    at = ctx.currentTime + delay;
+  oscillator.type = type;
+  oscillator.frequency.setValueAtTime(frequency, at);
+  gain.gain.setValueAtTime(0.0001, at);
+  gain.gain.exponentialRampToValueAtTime(volume, at + 0.025);
+  gain.gain.exponentialRampToValueAtTime(0.0001, at + duration);
+  oscillator.connect(gain).connect(masterGain);
+  oscillator.start(at);
+  oscillator.stop(at + duration + 0.05);
+}
+
+function effect(kind = "chime") {
+  if (kind === "win") {
+    tone(392, 0.45, "triangle", 0.11);
+    tone(523.25, 0.55, "triangle", 0.09, 0.08);
+    tone(659.25, 0.65, "triangle", 0.08, 0.16);
+  } else if (kind === "open") {
+    tone(261.63, 0.55, "sine", 0.08);
+    tone(329.63, 0.7, "sine", 0.06, 0.12);
+  } else {
+    tone(523.25, 0.2, "sine", 0.05);
+  }
+}
+
+function startJazz() {
+  const ctx = ensureHouseAudio();
+  if (!ctx || jazzTimer || audioMuted) return;
+  const chords = [
+    [261.63, 329.63, 392, 493.88],
+    [293.66, 369.99, 440, 493.88],
+    [220, 261.63, 329.63, 440],
+    [174.61, 220, 261.63, 349.23],
+  ];
+  let step = 0;
+  jazzTimer = setInterval(() => {
+    if (audioMuted) return;
+    const chord = chords[step++ % chords.length];
+    chord.forEach((frequency, index) => tone(frequency / 2, 2.4, "triangle", 0.018, index * 0.04));
+  }, 1800);
+}
+
+function setMuted(muted) {
+  audioMuted = muted;
+  if (masterGain) masterGain.gain.setTargetAtTime(muted ? 0 : 0.16, houseAudio.currentTime, 0.04);
+  const button = $("sound-toggle");
+  if (button) {
+    button.textContent = muted ? "×" : "♪";
+    button.setAttribute("aria-pressed", String(muted));
+    button.setAttribute("aria-label", muted ? "Enable sound" : "Mute sound");
+  }
+}
+
 function toast(t) {
   const e = $("toast");
   e.textContent = t;
@@ -216,6 +287,7 @@ function burst(n) {
   }
 }
 function win(t) {
+  effect("win");
   toast(t);
   burst(36);
 }
@@ -710,8 +782,8 @@ const arrivalLines =
 $("arrival-line").textContent = arrivalLines[Math.floor(Math.random() * arrivalLines.length)];
 
 if (!location.hash && !calm) {
-  setTimeout(() => $("arrival").classList.add("done"), 2600);
-  setTimeout(() => $("arrival").hidden = true, 3500);
+  setTimeout(() => $("arrival").classList.add("done"), 4200);
+  setTimeout(() => $("arrival").hidden = true, 5300);
 } else {
   $("arrival").hidden = true;
 }
@@ -724,6 +796,9 @@ const R = {
 document.querySelectorAll("[data-mood]").forEach(
   (b) =>
     (b.onclick = () => {
+      ensureHouseAudio();
+      startJazz();
+      effect("open");
       set({ mood: b.dataset.mood });
       $("reply").textContent = R[b.dataset.mood];
       document
@@ -731,7 +806,21 @@ document.querySelectorAll("[data-mood]").forEach(
         .forEach((x) => (x.className = x == b ? "gold" : ""));
     }),
 );
-$("down").onclick = () => $("moodp").scrollIntoView({ behavior: "smooth" });
+$("down").onclick = () => {
+  ensureHouseAudio();
+  startJazz();
+  effect("open");
+  $("moodp").scrollIntoView({ behavior: "smooth" });
+};
+$("sound-toggle").onclick = () => {
+  ensureHouseAudio();
+  if (audioMuted) {
+    setMuted(false);
+    startJazz();
+  } else {
+    setMuted(true);
+  }
+};
 
 function butlerReply(text) {
   const q = text.toLowerCase();
