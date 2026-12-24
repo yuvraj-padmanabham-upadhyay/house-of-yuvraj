@@ -185,14 +185,14 @@ function stats() {
   return s;
 }
 
-let houseAudio, masterGain, jazzTimer, audioMuted = false;
+let houseAudio, masterGain, jazzTimer, audioMuted = true;
 
 function ensureHouseAudio() {
   if (calm) return null;
   if (!houseAudio) {
     houseAudio = new (window.AudioContext || window.webkitAudioContext)();
     masterGain = houseAudio.createGain();
-    masterGain.gain.value = 0.16;
+    masterGain.gain.value = 0.06;
     masterGain.connect(houseAudio.destination);
   }
   if (houseAudio.state === "suspended") houseAudio.resume();
@@ -241,13 +241,13 @@ function startJazz() {
   jazzTimer = setInterval(() => {
     if (audioMuted) return;
     const chord = chords[step++ % chords.length];
-    chord.forEach((frequency, index) => tone(frequency / 2, 2.4, "triangle", 0.018, index * 0.04));
+    chord.forEach((frequency, index) => tone(frequency / 2, 2.4, "triangle", 0.045, index * 0.04));
   }, 1800);
 }
 
 function setMuted(muted) {
   audioMuted = muted;
-  if (masterGain) masterGain.gain.setTargetAtTime(muted ? 0 : 0.16, houseAudio.currentTime, 0.04);
+  if (masterGain) masterGain.gain.setTargetAtTime(muted ? 0 : 0.06, houseAudio.currentTime, 0.04);
   const button = $("sound-toggle");
   if (button) {
     button.textContent = muted ? "×" : "♪";
@@ -816,6 +816,7 @@ $("sound-toggle").onclick = () => {
   ensureHouseAudio();
   if (audioMuted) {
     setMuted(false);
+    effect("open");
     startJazz();
   } else {
     setMuted(true);
