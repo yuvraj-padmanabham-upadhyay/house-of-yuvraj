@@ -232,9 +232,13 @@ function playHouseTheme(theme) {
 
 function playActiveTrack() {
   if (!activePlaylist.length || audioMuted) return;
-  if (soundtrack) soundtrack.pause();
+  if (soundtrack) {
+    soundtrack.pause();
+    soundtrack.currentTime = 0;
+  }
 
   soundtrack = new Audio(activePlaylist[activeTrack]);
+  soundtrack.preload = "auto";
   soundtrack.loop = activePlaylist.length === 1;
   soundtrack.volume = 0;
   soundtrack.play().then(() => {
@@ -1017,6 +1021,10 @@ road(!!running);
 render();
 clocks();
 route();
+if (!location.hash && !calm) {
+  addEventListener("pointerdown", () => playHouseTheme("hall"), { once: true });
+  addEventListener("keydown", () => playHouseTheme("hall"), { once: true });
+}
 (async () => {
   const off = () => ($("sync").textContent = "Saved on this device only.");
   try {
