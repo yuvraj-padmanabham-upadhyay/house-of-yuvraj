@@ -1,0 +1,14 @@
+# Local and generated files
+.DS_Store
+Thumbs.db
+*.log
+
+# Environment and secret files
+.env
+.env.*
+.wrangler/
+wrangler.toml
+
+# Editor and preview artifacts
+.vscode/
+*-preview.png

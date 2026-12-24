@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The House of Yuvraj</title>
+<meta name="claude:search" content="A playable quest tracker drawn as an old family estate. Five daily quests cover a dawn run, study, teaching, the gym and sleep, with animated scenes, a student report card, ranks and streaks.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:opsz,wght@6..96,500;6..96,700&family=EB+Garamond:wght@400;600&display=swap">
+<style>
+:root{--in:#0d2621;--top:#24574a;--end:#0a1f1b;--g:#12302a;--g2:#1a3f37;--iv:#eee8d8;--mu:#b9c2b3;--br:#c5a862;--gl:#f6e3a6;--cl:#7a2e38;--ink:#1c241f}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:radial-gradient(ellipse at 50% -10%,var(--top),var(--g) 45%,var(--end)) fixed var(--g);color:var(--iv);font:18px/1.5 'EB Garamond',Georgia,serif}
+main{max-width:640px;margin:auto;padding:16px 14px 110px}
+h1,h2,h3,.big{font-family:'Bodoni Moda',Didot,serif;font-weight:500;margin:0;color:var(--gl)}
+h1{font-size:32px;text-align:center}h2{font-size:24px;text-align:center;margin-bottom:10px}h3{font-size:19px}.big{font-size:30px}
+button,input,textarea,select{font:inherit;color:inherit}
+button{background:transparent;border:1px solid var(--br);padding:8px 16px;border-radius:3px;cursor:pointer;transition:transform .15s}button:active{transform:scale(.94)}
+.gold{background:linear-gradient(120deg,#a8883f,#f6e3a6 50%,#b39145);color:var(--ink);border-color:var(--gl);font-weight:600}
+input,textarea,select{width:100%;background:var(--in);border:1px solid #4d6b60;border-radius:3px;padding:8px}
+:focus-visible{outline:2px solid var(--iv);outline-offset:2px}
+label{display:block;font-size:15px;color:var(--mu);flex:1;min-width:90px}
+.row{display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap;margin:8px 0}.ctr{justify-content:center;align-items:center}
+.c{text-align:center}.mu{color:var(--mu);font-size:16px}
+.card{border:1px solid var(--br);outline:1px solid #c5a86250;outline-offset:4px;background:#ffffff09;padding:16px;margin:20px 4px;box-shadow:0 14px 30px #0006}
+svg.art{display:block;width:100%;border:2px solid var(--br);border-radius:4px;box-shadow:0 10px 30px #0008}
+.bar{height:12px;background:var(--in);border:1px solid #4d6b60;border-radius:9px;overflow:hidden}.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#8f7232,#f6e3a6);transition:width 1s cubic-bezier(.2,.8,.2,1)}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);text-align:center;border-block:3px double var(--br);padding:8px 0;margin:10px 0}
+.quest{display:flex;gap:12px;align-items:center;text-decoration:none;color:var(--iv);border:1px solid #c5a86288;background:linear-gradient(100deg,var(--g2),var(--in));padding:10px;margin:10px 0;border-radius:6px;transition:transform .25s,border-color .25s}
+.quest:hover{transform:translateX(6px);border-color:var(--gl)}.quest svg{width:64px;height:64px;flex:none}.quest div{flex:1}
+.quest.done{background:linear-gradient(100deg,#5a4a1f,#1a3f37);border-color:var(--gl)}
+ul.log{list-style:none;padding:0}ul.log li{display:flex;justify-content:space-between;gap:8px;border-bottom:1px solid #31544a;padding:6px 0;overflow-wrap:anywhere}ul.log button{padding:0 8px}
+table{width:100%;border-collapse:collapse}td{padding:5px 0;border-bottom:1px solid #31544a}td:first-child{color:var(--br);width:80px}
+nav{position:fixed;bottom:0;left:0;right:0;display:flex;justify-content:center;background:var(--in);border-top:1px solid var(--br);padding:6px 6px calc(6px + env(safe-area-inset-bottom));z-index:5}
+nav a{flex:1;max-width:150px;text-align:center;text-decoration:none;color:var(--iv);padding:8px 2px;border-bottom:2px solid transparent}nav a[aria-current=page]{color:var(--gl);border-color:var(--gl)}
+.page{animation:page .6s cubic-bezier(.2,.8,.2,1)}@keyframes page{from{opacity:0;transform:translateY(30px) scale(.98)}}
+.rv{transition:opacity .7s,transform .7s}.rv.pre{opacity:0;transform:translateY(40px)}
+.tw{animation:tw 2.4s ease-in-out infinite}@keyframes tw{50%{opacity:.15}}
+.drift{animation:drift 26s linear infinite}@keyframes drift{from{transform:translateX(-90px)}to{transform:translateX(420px)}}
+.smoke{animation:smoke 3.5s ease-out infinite}@keyframes smoke{from{opacity:.7}to{opacity:0;transform:translate(14px,-34px)}}
+.flame{animation:flame .5s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:bottom}@keyframes flame{to{transform:scale(.85,1.15) skewX(4deg)}}
+.glow{animation:tw 3s ease-in-out infinite}
+.run .leg{animation:swing .45s ease-in-out infinite alternate;transform-origin:0 0}.run .leg2{animation-direction:alternate-reverse}@keyframes swing{from{transform:rotate(35deg)}to{transform:rotate(-35deg)}}
+.run .trees{animation:scroll 3s linear infinite}@keyframes scroll{to{transform:translateX(-160px)}}
+.rep .body{animation:rep .5s ease}@keyframes rep{50%{transform:translateY(var(--d))}}
+.coin{position:fixed;width:16px;height:16px;border-radius:50%;background:#f6e3a6;border:2px solid #a8883f;z-index:30;pointer-events:none}
+#toast{position:fixed;left:50%;top:18px;translate:-50% -160%;visibility:hidden;background:var(--iv);color:var(--ink);padding:10px 18px;border-radius:4px;border:3px double var(--cl);z-index:31;transition:translate .5s,visibility .5s;text-align:center;width:min(90%,340px)}#toast.show{translate:-50% 0;visibility:visible}
+#welcome{position:fixed;inset:0;z-index:20;overflow-y:auto;scroll-snap-type:y mandatory;background:radial-gradient(ellipse at 50% 20%,#24574a,#0a1f1b 75%)}
+.panel{min-height:100%;scroll-snap-align:start;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:24px;gap:16px}
+#arrival{position:fixed;inset:0;z-index:50;display:grid;place-items:center;text-align:center;padding:24px;background:radial-gradient(circle at 50% 42%,#315e51 0,#102e27 42%,#071512 100%);transition:opacity .8s,visibility .8s}
+#arrival.done{opacity:0;visibility:hidden}.arrival-inner{display:flex;flex-direction:column;align-items:center;gap:12px}.arrival-mark{width:112px;height:112px;display:grid;place-items:center;border:1px solid var(--br);border-radius:50%;font:700 54px/1 'Bodoni Moda',serif;color:var(--gl);box-shadow:0 0 0 8px #c5a86212,0 20px 60px #0008;animation:arrivalMark 1.8s cubic-bezier(.2,.8,.2,1) both}
+.arrival-inner h1{font-size:clamp(30px,9vw,52px);animation:arrivalText .8s .35s both}.arrival-inner p{margin:0;color:var(--mu);animation:arrivalText .8s .65s both}@keyframes arrivalMark{from{opacity:0;transform:scale(.55) rotate(-12deg)}70%{transform:scale(1.04) rotate(2deg)}}@keyframes arrivalText{from{opacity:0;transform:translateY(18px)}}
+.chat-box{width:min(100%,390px);border:1px solid #c5a86288;border-radius:8px;background:#07151266;padding:12px;text-align:left}.chat-log{height:120px;overflow-y:auto;display:flex;flex-direction:column;gap:8px;padding:2px 2px 10px}.chat-message{max-width:86%;padding:8px 10px;border-radius:7px;font-size:15px;line-height:1.35}.chat-message.butler{align-self:flex-start;background:#edf0df;color:#1c241f}.chat-message.user{align-self:flex-end;background:#c5a862;color:#1c241f}.chat-form{display:flex;gap:8px}.chat-form input{min-width:0}.chat-form button{flex:none;padding-inline:14px}
+.up{animation:up 1.6s cubic-bezier(.2,.8,.2,1) both}.u2{animation-delay:1s}.u3{animation-delay:2s}.u4{animation-delay:2.8s}@keyframes up{from{opacity:0;transform:translateY(70px)}}
+.moods{display:grid;grid-template-columns:1fr 1fr;gap:12px;width:100%;max-width:340px}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+body[data-theme=dawn]{--in:#2a1b3d;--top:#e8875a;--g:#5b2f55;--end:#1f1430;--g2:#6b3a5e;--iv:#fff3e6;--mu:#f4d3bd;--br:#ffb36b;--gl:#ffe0a8}
+body[data-theme=study]{--in:#24160e;--top:#6b4526;--g:#3a2517;--end:#1c110a;--g2:#4d3320;--iv:#f5ead2;--mu:#d3bf9c;--br:#c99a52;--gl:#f3d493}
+body[data-theme=teach],body[data-theme=student]{--in:#14222e;--top:#3f6482;--g:#223a4d;--end:#101c27;--g2:#2f4d63;--iv:#eef4f7;--mu:#b8cbd8;--br:#8fc6d9;--gl:#d8f1fa}
+body[data-theme=gym]{--in:#1a0c0e;--top:#6e1f26;--g:#24171a;--end:#0c0a0b;--g2:#3b2024;--iv:#f6ecec;--mu:#d3b4b6;--br:#e0555f;--gl:#ffb0a6}
+body[data-theme=sleep]{--in:#0c1230;--top:#2c3770;--g:#141b42;--end:#05081a;--g2:#27306a;--iv:#e9edff;--mu:#b0b9e3;--br:#9aa8f0;--gl:#dbe1ff}
+body[data-theme=ledger]{--in:#fffaf0;--top:#fffaf0;--g:#eee6d2;--end:#e2d7bc;--g2:#ded2b4;--iv:#2a241a;--mu:#5e5443;--br:#8a6a26;--gl:#5c2430}
+a{color:var(--iv)}
+body{transition:color .4s}
+#edit{position:fixed;inset:0;z-index:40;background:#000;display:flex;align-items:center;justify-content:center;overflow:hidden;color:#efe6cf}
+#scene{position:absolute;inset:0;width:100%;height:100%;filter:sepia(.6) contrast(1.25);animation:zoom 3s linear both}@keyframes zoom{from{transform:scale(1)}to{transform:scale(1.18)}}
+#line{position:relative;font:700 clamp(34px,10vw,72px)/1.05 'Bodoni Moda',serif;text-align:center;padding:20px;text-shadow:0 4px 24px #000;animation:slam .45s cubic-bezier(.1,.9,.2,1) both}@keyframes slam{from{opacity:0;transform:scale(2.2);filter:blur(10px)}}
+#grain{position:absolute;inset:-50%;width:200%;height:200%;opacity:.28;pointer-events:none;animation:grain .4s steps(4) infinite}@keyframes grain{25%{transform:translate(3%,-4%)}50%{transform:translate(-4%,2%)}75%{transform:translate(2%,5%)}}
+#stop{position:absolute;top:14px;right:14px;background:#000a}
+main{overflow-x:clip}
+.hero,.estate{position:relative;margin:-16px -14px 24px;overflow:hidden}
+.hero{height:62vh;min-height:380px}.hero.tall{height:78vh}
+.hero img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;animation:ken 22s ease-in-out infinite alternate;translate:0 var(--par,0)}
+@keyframes ken{to{transform:scale(1.14) translate(-2%,-1%)}}
+.hero::after,.estate::after{content:"";position:absolute;inset:0;background:linear-gradient(transparent 45%,var(--g));pointer-events:none}
+.cap{position:absolute;left:20px;right:20px;bottom:14px;z-index:1;color:#fff6df;text-shadow:0 2px 14px #000,0 0 30px #000}
+.cap h2{font-size:clamp(38px,11vw,60px);line-height:1.02;text-align:left;color:#fff6df}.cap p{margin:6px 0 0;font-size:20px}
+.pill{display:inline-block;border:1px solid #fff6df;border-radius:40px;padding:2px 14px;background:#0007}
+body[data-theme=ledger] .cap{color:#fff6df}
+.hero.wide{height:auto;min-height:0}.hero.wide img{position:static;height:auto;animation:none;display:block}.hero.wide::after{display:none}.hero.wide .cap{position:static;padding:10px 16px;color:var(--iv);text-shadow:none}.hero.wide h2{color:var(--gl)}
+.hero.hit{animation:hit .25s}@keyframes hit{50%{transform:scale(1.04)}}
+.running img{animation-duration:3s}
+.estate img{display:block;width:100%}
+.estate h1{position:absolute;top:4%;left:0;right:0;z-index:1;color:#1c2a24;font-size:clamp(30px,8.5vw,52px);font-weight:700;text-shadow:0 0 18px #fff,0 0 8px #fff}
+.pin{position:absolute;translate:-50% -50%;z-index:2;display:flex;flex-direction:column;align-items:center;gap:4px;text-decoration:none;color:#fff6df;font-size:14px;white-space:nowrap;text-shadow:0 1px 6px #000,0 0 3px #000}
+.pin b{font-weight:400;background:#000b;border-radius:20px;padding:0 9px;text-shadow:none}
+.pin i{width:22px;height:22px;border-radius:50%;background:#7a2e38;border:3px solid #f6e3a6;animation:ping 2s infinite}@keyframes ping{from{box-shadow:0 0 0 0 #f6e3a6cc}to{box-shadow:0 0 0 18px #f6e3a600}}
+.pin.done i{background:#f6e3a6;animation:none;box-shadow:0 0 18px 8px #f6e3a6aa}
+#quests{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.quest{margin:0;min-height:170px;flex-direction:column;justify-content:flex-end;align-items:flex-start;gap:2px;background:linear-gradient(transparent 20%,#000d),var(--p) center/cover;color:#fff6df;text-shadow:0 1px 8px #000}
+.quest:first-child{grid-column:1/-1}.quest div{flex:none}.quest h3{color:#fff6df}.quest .mu{color:#eee8d8}
+.quest:hover{transform:scale(1.03)}.quest.done{background:linear-gradient(#c5a86255,#000d),var(--p) center/cover;box-shadow:0 0 18px #f6e3a688}
+.card.photo{background:linear-gradient(#000a,#000c),var(--p) center/cover;color:#fff6df}.card.photo h2{color:#f6e3a6}
+#ring{width:200px;height:200px;margin:14px auto;border-radius:50%;display:grid;place-items:center;background:radial-gradient(var(--g) 60%,transparent 61%),conic-gradient(var(--gl) var(--f,0%),#ffffff1c 0)}#reps{font-size:72px}
+#scene{object-fit:cover}
+body::after{content:"";position:fixed;inset:0;z-index:25;pointer-events:none;opacity:.12;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.8'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E")}
+main{max-width:720px;padding:24px 20px 100px;font-size:16px}
+.hero,.estate{margin:-24px -20px 28px}
+.card{outline:none;margin:18px 0;padding:20px;border-radius:8px;background:color-mix(in srgb,var(--iv) 5%,transparent)}
+.card h2{margin-bottom:14px}
+.card h3{margin-bottom:8px}
+.row{gap:12px;margin:10px 0}
+.row label{line-height:1.25}.row label input,.row label textarea,.row label select{margin-top:7px}
+.stats{margin:18px 0 12px;padding:12px 0}.stats .big{line-height:1.15}
+button{min-height:40px}.gold{padding-inline:18px}
+input,textarea,select{min-height:42px;padding:9px 10px}
+textarea{resize:vertical}
+#quests{gap:12px}.quest{min-height:150px;padding:14px}.quest h3{line-height:1.12;margin-bottom:5px}.quest div{width:100%}
+#quests .quest{animation:questIn .55s cubic-bezier(.2,.75,.2,1) both;transition:transform .25s,border-color .25s,box-shadow .25s,filter .25s}
+#quests .quest:nth-child(2){animation-delay:.07s}#quests .quest:nth-child(3){animation-delay:.14s}#quests .quest:nth-child(4){animation-delay:.21s}#quests .quest:nth-child(5){animation-delay:.28s}
+#quests .quest.done{box-shadow:0 0 22px #f6e3a633,inset 0 0 0 1px #f6e3a655}
+.quest.pop{animation:questWon .7s cubic-bezier(.2,.9,.2,1)}
+@keyframes questIn{from{opacity:0;transform:translateY(18px) scale(.97)}to{opacity:1;transform:none}}
+@keyframes questWon{30%{transform:scale(.96)}55%{transform:scale(1.04);box-shadow:0 0 34px #f6e3a6aa}100%{transform:none}}
+.card{transition:transform .25s,border-color .25s,box-shadow .25s}.card:hover{border-color:#c5a862b0}
+ul.log li{align-items:center;padding:8px 0}
+table td{padding:8px 4px}
+nav a{min-height:44px;padding:11px 4px;position:relative;transition:color .25s,background .25s}nav a::after{content:"";position:absolute;left:20%;right:20%;bottom:3px;height:2px;background:var(--gl);transform:scaleX(0);transition:transform .25s cubic-bezier(.2,.8,.2,1)}nav a[aria-current=page]{background:#ffffff08}nav a[aria-current=page]::after{transform:scaleX(1)}
+button{transition:transform .15s,box-shadow .2s,filter .2s,border-color .2s}button:hover{filter:brightness(1.08);box-shadow:0 6px 16px #0003}
+.bar i{transition:width 1.1s cubic-bezier(.16,1,.3,1)}
+#toast{transition:translate .45s cubic-bezier(.16,1,.3,1),visibility .45s,box-shadow .45s}#toast.show{box-shadow:0 12px 40px #0008}
+.hero img{transition:filter .5s}.hero:hover img{filter:saturate(1.08) contrast(1.03)}
+.pin i{transition:transform .25s,box-shadow .25s}.pin:hover i{transform:scale(1.18)}
+[data-page].page{animation:pageEnter .48s cubic-bezier(.2,.75,.2,1)}
+@keyframes pageEnter{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+@media(max-width:520px){
+main{padding:16px 12px 92px}
+.hero,.estate{margin:-16px -12px 22px}.hero{height:48vh;min-height:310px}.hero.tall{height:62vh}
+.card{padding:16px;margin:14px 0}.cap{left:16px;right:16px}.cap h2{font-size:clamp(34px,12vw,48px)}
+.row{display:grid;grid-template-columns:1fr}.row.ctr{display:flex}.row label{width:100%}
+.stats{grid-template-columns:repeat(3,1fr)}.stats .mu{font-size:13px}.stats .big{font-size:25px}
+#quests{grid-template-columns:1fr}.quest:first-child{grid-column:auto}.quest{min-height:128px}
+.quest h3{font-size:21px}nav{padding-inline:2px}nav a{font-size:14px}
+}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<div id="arrival" aria-live="polite"><div class="arrival-inner"><div class="arrival-mark">Y</div><h1 id="arrival-greet">Good to see you</h1><p id="arrival-line">The house is opening for Master Yuvraj.</p></div></div>
+<div id="toast" role="status"></div>
+<div id="welcome" hidden style="background:linear-gradient(#0008,#000b),url(img/river.webp) center/cover">
+<div class="panel"><svg class="up" width="120" height="120" viewBox="0 0 64 64" aria-hidden="true"><path d="M32 3L56 12V32C56 47 45 56 32 61C19 56 8 47 8 32V12Z" fill="#7a2e38" stroke="#e8cf86" stroke-width="2"/><path d="M20 24L24 15L28 22L32 13L36 22L40 15L44 24Z" fill="#e8cf86" class="glow"/><text x="32" y="48" text-anchor="middle" font-size="26" fill="#f6e3a6">Y</text></svg><h1 class="up u2" id="greet"></h1><p class="up u3">Master Yuvraj, your house awaits.</p><button class="up u4" id="down">Continue</button></div>
+<div class="panel" id="moodp"><h2>How do you feel today?</h2><div class="moods"><button data-mood="Unstoppable">🔥 Unstoppable</button><button data-mood="Calm">🌿 Calm</button><button data-mood="Tired">🌙 Tired</button><button data-mood="Low">🌧️ Low</button></div><p id="reply" aria-live="polite" style="max-width:320px"></p>
+<div class="chat-box"><div id="chat-log" class="chat-log" aria-live="polite"><div class="chat-message butler">A word before you begin, Master Yuvraj?</div></div><form id="chat-form" class="chat-form"><input id="chat-input" maxlength="180" autocomplete="off" placeholder="Ask your butler…" aria-label="Message the butler"><button class="gold" type="submit">Send</button></form></div>
+<a href="#hall"><button class="gold">Enter the house</button></a></div>
+</div>
+<main>
+
+<div data-page="hall">
+<header class="estate"><img src="img/manor.webp" alt="Your manor and its gardens"><h1>The House of Yuvraj</h1><a class="pin" id="pin-study" href="#study" style="left:50%;top:34%"><i></i><b>Library</b></a><a class="pin" id="pin-dawn" href="#dawn" style="left:22%;top:49%"><i></i><b>Dawn Road</b></a><a class="pin" id="pin-gym" href="#gym" style="left:79%;top:49%"><i></i><b>Arena</b></a><a class="pin" id="pin-teach" href="#teach" style="left:24%;top:74%"><i></i><b>Schoolroom</b></a><a class="pin" id="pin-sleep" href="#sleep" style="left:73%;top:74%"><i></i><b>Night Chamber</b></a></header>
+<div class="stats"><div><div class="big" id="rank"></div><span class="mu">rank</span></div><div><div class="big" id="worth">0</div><span class="mu">crowns</span></div><div><div class="big" id="streak">0</div><span class="mu">day streak</span></div></div>
+<div class="bar"><i id="rankbar"></i></div><p class="c mu" id="next"></p>
+<section class="card"><h2>Today's five quests</h2><div id="quests"></div>
+<p class="c"><button id="vow" aria-pressed="false">❖ Seal the Vow</button></p></section>
+<section class="card photo" style="--p:url(img/peaks.webp)"><h2>The evening question</h2><p id="ask" class="c"></p><textarea id="answer" rows="3" aria-labelledby="ask"></textarea></section>
+<p class="c mu" id="sync">Opening the ledger…</p>
+</div>
+
+<div data-page="dawn">
+<header class="hero "><img src="img/path.webp" alt=""><div class="cap"><h2>The Dawn Road</h2><p>The city sleeps. You don't.</p></div></header>
+<section class="card c"><div class="big" id="rclock">00:00</div><p class="mu">Run for 10 minutes or more to conquer the road.</p><button class="gold" id="rbtn">Start running</button>
+<div class="row"><label>Minutes, if you ran without the timer<input id="rmin" type="number" min="0" max="300" inputmode="numeric"></label><label>Distance in km<input id="rkm" type="number" min="0" max="60" step="0.1" inputmode="decimal"></label></div></section>
+<section class="card"><h2>Milestones</h2><p id="rtot" class="c"></p><div class="bar"><i id="rbar"></i></div></section>
+</div>
+
+<div data-page="study">
+<header class="hero "><img src="img/desk.webp" alt=""><div class="cap"><h2>The Library</h2><p>Quiet hours build loud results.</p></div></header>
+<svg class="art" id="lib" viewBox="0 0 360 200" aria-label="Bookshelf that fills as you study"></svg>
+<section class="card c"><div class="big"><span id="hrs">0</span> of 5 hours</div><div class="bar"><i id="hbar"></i></div>
+<div class="row ctr"><button class="gold" id="sbtn">Light the candle</button><span class="mu" id="sclock">Times your focus</span></div></section>
+<section class="card"><h2>What did you study?</h2>
+<div class="row"><label>Subject<select id="sub"><option>Maths</option><option>English</option><option>General ability</option><option>Physics</option><option>Chemistry</option><option>History and geography</option><option>Current affairs</option><option>CUET subject</option></select></label><label>Hours<input id="shr" type="number" min="0.25" max="12" step="0.25" value="1"></label></div>
+<div class="row"><label>From which part<input id="sfrom" maxlength="80" placeholder="Sets, page 4"></label><label>To which part<input id="sto" maxlength="80" placeholder="Sets, page 19"></label></div>
+<p class="c"><button class="gold" id="sadd">Shelve this session</button></p><ul class="log" id="slots"></ul></section>
+</div>
+
+<div data-page="teach">
+<header class="hero tall"><img src="img/hall.webp" alt=""><div class="cap"><h2>The Schoolroom</h2><p>Teach it well and you learn it twice.</p><p class="pill" id="classno"></p></div></header>
+<section class="card"><h2>Today's class</h2>
+<label>What did you teach him?<input id="ttopic" maxlength="120"></label>
+<label>How did it go? What did he struggle with?<textarea id="tnote" rows="3"></textarea></label>
+<label>Homework you gave<input id="thw" maxlength="120"></label>
+<p class="c"><button class="gold" id="tdone">Ring the bell: class done</button></p></section>
+<p class="c"><a href="#student"><button>Open his report card</button></a></p>
+</div>
+
+<div data-page="student">
+<p><a href="#teach" style="color:var(--br)">Back to the Schoolroom</a></p>
+<h2 id="kidh">My student's report card</h2>
+<section class="card"><div class="row"><label>His name<input id="kname" maxlength="30"></label><label>Class<input id="kclass" maxlength="20"></label></div><label>Where he is weak<input id="kweak" maxlength="120"></label></section>
+<section class="card"><h2>Marks over time</h2><svg id="marks" viewBox="0 0 320 160" width="100%" aria-label="Chart of test percentages"></svg><p class="c" id="trend"></p></section>
+<section class="card"><h2>Add a test</h2><div class="row"><label>Subject<input id="msub" maxlength="30"></label><label>Date<input id="mdate" type="date"></label></div><div class="row"><label>Marks<input id="mgot" type="number" min="0" step="0.5"></label><label>Out of<input id="mmax" type="number" min="1"></label></div><p class="c"><button class="gold" id="madd">Add test</button></p><p class="c mu" id="merr"></p><ul class="log" id="tests"></ul></section>
+</div>
+
+<div data-page="gym">
+<header class="hero wide"><img src="img/arena.webp" alt=""><div class="cap"><h2>The Arena</h2><p>Nobody is coming. Train anyway.</p></div></header>
+<section class="card c"><div class="row ctr"><button id="mpush">Push-ups</button><button id="mpull">Pull-ups</button></div>
+<div id="ring"><div class="big" id="reps">0</div></div><button class="gold" id="tap" style="width:100%;padding:22px">Tap for each rep</button>
+<div class="row ctr"><button id="undo">Take one back</button><button id="endset">Finish set</button></div><p class="mu" id="rest"></p><ul class="log" id="sets"></ul></section>
+<section class="card"><h2>Trials for April</h2><p id="ptxt"></p><div class="bar"><i id="pbar"></i></div><p id="utxt"></p><div class="bar"><i id="ubar"></i></div><p class="mu">No full pull-up yet? Count dead hangs or slow lowers as practice sets, and only clean pull-ups towards the trial.</p>
+<p class="c"><button class="gold" id="gdone">Gym session complete</button></p></section>
+</div>
+
+<div data-page="sleep">
+<header class="hero "><img src="img/stars.webp" alt=""><div class="cap"><h2>The Night Chamber</h2><p>Rest like a man with plans.</p></div></header>
+<section class="card c"><p>Win this quest by sleeping by 10 pm and waking by 6 am.</p>
+<div class="row ctr"><button class="gold" id="bednow">Goodnight, going to bed</button><button class="gold" id="wakenow">Good morning, I'm up</button></div>
+<div class="row"><label>In bed last night<input id="bed" type="time"></label><label>Woke today<input id="wake" type="time"></label></div><p id="sres"></p></section>
+<section class="card"><h2>Last 7 nights</h2><div id="nights" class="row ctr"></div></section>
+</div>
+
+<div data-page="ledger">
+<header class="hero tall"><img src="img/lamps.webp" alt=""><div class="cap"><h2>The Ledger</h2><p>One lamp at a time, all the way home.</p></div></header>
+<section class="card"><h3>Weight</h3><div class="row"><label>Today, in kg<input id="weight" type="number" step="0.1" min="40" max="200"></label></div><p id="wtxt"></p><div class="bar"><i id="wbar"></i></div><p class="mu">Eat proper meals and never starve. Check your pace with a doctor.</p></section>
+<section class="card"><h3>Exams</h3><p id="count"></p><div class="row"><label>NDA 1<input id="nda" type="date"></label><label>CUET, when announced<input id="cuet" type="date"></label></div></section>
+<section class="card"><h3>Sunday board meeting</h3><p id="week"></p><label>One priority for next week<input id="priority" maxlength="200"></label></section>
+<section class="card"><h3>Distinctions</h3><ul class="log" id="dist"></ul></section>
+<section class="card"><h3>Daily order</h3><table id="table"></table></section>
+</div>
+</main>
+<nav aria-label="Sections"><a href="#hall">Estate</a><a href="#study">Study</a><a href="#gym">Gym</a><a href="#teach">Teach</a><a href="#ledger">Ledger</a></nav>
+<script src="app.js"></script></body></html>
