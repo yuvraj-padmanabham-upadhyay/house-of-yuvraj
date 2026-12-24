@@ -185,7 +185,7 @@ function stats() {
   return s;
 }
 
-let houseAudio, masterGain, jazzTimer, audioMuted = false;
+let houseAudio, masterGain, jazzTimer;
 let soundtrack = null,
   activeTheme = "",
   activePlaylist = [],
@@ -206,7 +206,6 @@ const HOUSE_MUSIC = {
 };
 
 function playHouseTheme(theme) {
-  audioMuted = false;
   ensureHouseAudio();
   activeTheme = theme;
 
@@ -256,10 +255,6 @@ function playActiveTrack() {
       playActiveTrack();
     }
   };
-}
-
-function setTrackMuted(muted) {
-  if (soundtrack) soundtrack.volume = muted ? 0 : 0.42;
 }
 
 function ensureHouseAudio() {
@@ -318,18 +313,6 @@ function startJazz() {
     const chord = chords[step++ % chords.length];
     chord.forEach((frequency, index) => tone(frequency / 2, 2.4, "triangle", 0.045, index * 0.04));
   }, 1800);
-}
-
-function setMuted(muted) {
-  audioMuted = muted;
-  setTrackMuted(muted);
-  if (masterGain) masterGain.gain.setTargetAtTime(muted ? 0 : 0.06, houseAudio.currentTime, 0.04);
-  const button = $("sound-toggle");
-  if (button) {
-    button.textContent = muted ? "×" : "♪";
-    button.setAttribute("aria-pressed", String(muted));
-    button.setAttribute("aria-label", muted ? "Enable sound" : "Mute sound");
-  }
 }
 
 function toast(t) {
@@ -874,7 +857,6 @@ document.querySelectorAll("[data-mood]").forEach(
   (b) =>
     (b.onclick = () => {
       ensureHouseAudio();
-      audioMuted = false;
       playHouseTheme(location.hash.slice(1) || "hall");
       effect("open");
       set({ mood: b.dataset.mood });
@@ -886,7 +868,6 @@ document.querySelectorAll("[data-mood]").forEach(
 );
 $("down").onclick = () => {
   ensureHouseAudio();
-  audioMuted = false;
   playHouseTheme(location.hash.slice(1) || "hall");
   effect("open");
   $("moodp").scrollIntoView({ behavior: "smooth" });
