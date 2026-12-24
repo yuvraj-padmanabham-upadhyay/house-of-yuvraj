@@ -1,4 +1,22 @@
 const $ = (i) => document.getElementById(i);
+
+function initButlerLauncher() {
+  const button = $("butler-toggle"),
+    close = $("butler-close"),
+    panel = $("butler");
+  if (!button || !panel) return;
+
+  button.addEventListener("click", () => {
+    panel.classList.toggle("open");
+    if (panel.classList.contains("open")) $("butler-input")?.focus();
+  });
+  close?.addEventListener("click", () => panel.classList.remove("open"));
+}
+
+if (document.readyState === "loading")
+  addEventListener("DOMContentLoaded", initButlerLauncher, { once: true });
+else
+  initButlerLauncher();
 const key = (d) =>
   d.getFullYear() +
   "-" +
