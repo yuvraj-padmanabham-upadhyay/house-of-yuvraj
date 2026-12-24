@@ -228,26 +228,19 @@ function playHouseTheme(theme) {
 
 function playActiveTrack() {
   if (!activePlaylist.length) return;
-  if (soundtrack) {
-    soundtrack.pause();
-    soundtrack.currentTime = 0;
-  }
 
-  soundtrack = new Audio(activePlaylist[activeTrack]);
-  soundtrack.preload = "auto";
+  soundtrack = $("house-music") || soundtrack;
+  if (!soundtrack) return;
+
+  const nextSource = activePlaylist[activeTrack];
+  if (!soundtrack.src || !soundtrack.src.endsWith(nextSource)) {
+    soundtrack.pause();
+    soundtrack.src = nextSource;
+    soundtrack.load();
+  }
   soundtrack.loop = activePlaylist.length === 1;
-  soundtrack.volume = 0;
-  soundtrack.play().then(() => {
-    const fade = setInterval(() => {
-      if (soundtrack.volume >= 0.42) {
-        clearInterval(fade);
-      } else {
-        soundtrack.volume = Math.min(0.42, soundtrack.volume + 0.035);
-      }
-    }, 90);
-  }).catch(() => {
-    if (activeTheme === "hall") startJazz();
-  });
+  soundtrack.volume = 0.42;
+  soundtrack.play().catch(() => {});
 
   soundtrack.onended = () => {
     if (activePlaylist.length > 1) {
