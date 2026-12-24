@@ -735,20 +735,33 @@ function butlerReply(text) {
 }
 
 async function askButler(text, history) {
-  const endpoint = document.querySelector('meta[name="butler-api"]')?.content?.trim();
-  if (!endpoint) return butlerReply(text);
+  const recent = (history || []).slice(-6).map((item) =>
+    `${item.role === "assistant" ? "Arjun" : "Yuvraj"}: ${item.text}`,
+  ).join("\n");
+  const prompt = `You are Arjun, a warm, concise British household butler serving Master Yuvraj. Reply in under 90 words. Help practically with study, fitness, teaching, sleep, planning, and reflection. Never shame him.\n${recent ? `Recent conversation:\n${recent}\n` : ""}Yuvraj: ${text}`;
+
   try {
-    const response = await fetch(endpoint, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ message: text, history: history || [] }),
-    });
-    const data = await response.json();
-    if (!response.ok) throw new Error(data.error || "Butler unavailable");
-    return data.reply;
-  } catch (error) {
-    return butlerReply(text);
+    const response = await fetch(`https://text.pollinations.ai/${encodeURIComponent(prompt)}`);
+    if (response.ok) {
+      const reply = (await response.text()).trim();
+      if (reply) return reply;
+    }
+  } catch (error) {}
+
+  const endpoint = document.querySelector('meta[name="butler-api"]')?.content?.trim();
+  if (endpoint) {
+    try {
+      const response = await fetch(endpoint, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ message: text, history: history || [] }),
+      });
+      const data = await response.json();
+      if (response.ok && data.reply) return data.reply;
+    } catch (error) {}
   }
+
+  return butlerReply(text);
 }
 
 $("chat-form").onsubmit = (event) => {
