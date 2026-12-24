@@ -185,7 +185,7 @@ function stats() {
   return s;
 }
 
-let houseAudio, masterGain, jazzTimer, audioMuted = true;
+let houseAudio, masterGain, jazzTimer, audioMuted = false;
 let soundtrack = null,
   activeTheme = "",
   activePlaylist = [],
@@ -873,6 +873,7 @@ document.querySelectorAll("[data-mood]").forEach(
   (b) =>
     (b.onclick = () => {
       ensureHouseAudio();
+      setMuted(false);
       playHouseTheme(location.hash.slice(1) || "hall");
       effect("open");
       set({ mood: b.dataset.mood });
@@ -884,19 +885,10 @@ document.querySelectorAll("[data-mood]").forEach(
 );
 $("down").onclick = () => {
   ensureHouseAudio();
+  setMuted(false);
   playHouseTheme(location.hash.slice(1) || "hall");
   effect("open");
   $("moodp").scrollIntoView({ behavior: "smooth" });
-};
-$("sound-toggle").onclick = () => {
-  ensureHouseAudio();
-  if (audioMuted) {
-    setMuted(false);
-    effect("open");
-    playHouseTheme(location.hash.slice(1) || activeTheme || "hall");
-  } else {
-    setMuted(true);
-  }
 };
 
 function butlerReply(text) {
